@@ -60,13 +60,14 @@ Ustaad (working name): an audiobook for any book (text PDF, scanned PDF, EPUB, P
 See `DEVELOPMENT_PROGRESS.md` for the live status. Summary as of 2026-12-17:
 
 - Roadmap approved (report 000) with Amendment 1 (heavy models off the laptop). Steps 001 (repo/toolchain) and 002 (cloud STT spike) approved, committed and pushed.
-- **Next: Step 003, Nebius fast-model benchmark.** Paid credits: present the plan and a credit estimate first; no Nebius call before the user's OK. Needs `NEBIUS_API_KEY` in `backend/.env` (the user adds it).
+- Step 003 (Nebius fast-model benchmark) **approved 2026-12-17**, committed and pushed (report 003; ≈ $0.32 spent of a $1 cap). Live LLM: DeepSeek-V4.1-Flash-1017 with `reasoning_effort: "none"`. **Next: Step 004, live TTS ear test** (present the plan first). Run backend commands from `backend/`, never the repo root.
+- Commits and pushes are mechanical: delegate them to a Haiku subagent at low effort (user rule, 2026-12-17).
 - Public GitHub repo: `https://github.com/saqibcheema/Ustaad` (remote `origin`, HTTPS; no SSH key on this machine; `gh` is signed in as saqibcheema). Commit identity is repo-local: Saqib Cheema with the GitHub no-reply email. The repo is public: never commit secrets.
 - Claude Code setup: plugins superpowers, frontend-design, security-guidance, context7 (user scope); Playwright MCP (user scope); Context7 MCP connected (API-key server `context7-key`). ECC plugin uninstalled. The user's Chrome has the **Claude in Chrome** extension (signed in) for account/web tasks.
 
 ## Working setup (so a new session doesn't rediscover it)
 
-- **Keys** live only in the git-ignored `backend/.env` (names in `backend/.env.example`): `GROQ_API_KEY`, `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN`, `KAGGLE_API_TOKEN` are set and verified; `NEBIUS_API_KEY`, `OLOSTEP_API_KEY`, `HF_TOKEN` are empty. Never print, read out or commit values; check only set/empty.
+- **Keys** live only in the git-ignored `backend/.env` (names in `backend/.env.example`): `GROQ_API_KEY`, `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN`, `KAGGLE_API_TOKEN`, `NEBIUS_API_KEY` are set and verified; `OLOSTEP_API_KEY`, `HF_TOKEN` are empty. Never print, read out or commit values; check only set/empty.
 - **uv in Claude's shell** is not on PATH: use `"$LOCALAPPDATA/Microsoft/WinGet/Packages/astral-sh.uv_Microsoft.Winget.Source_8wekyb3d8bbwe/uv.exe"` and run from `backend/`. The user's own terminals have `uv` on PATH.
 - **Accounts:** Groq, Cloudflare Workers AI and Kaggle (`saqibcheema981`, phone-verified) exist. Azure was dropped by the user. Kaggle CLI 2.2.5 needs `uv tool run --from "kaggle>=1.8" --with six kaggle ...`.
 - **Browser work:** use Claude in Chrome. The user signs in and does passwords, phone/email codes and terms; Claude fills only non-secret fields and never reads key values off the screen.
@@ -78,7 +79,7 @@ See `DEVELOPMENT_PROGRESS.md` for the live status. Summary as of 2026-12-17:
 |---|---|
 | v1 scope | Only the user, online first; offline later |
 | Voice framework | Pipecat (Python), `SmallWebRTCTransport`, Tailscale to reach the PC from the phone |
-| LLM | Nebius open models, chosen by measured benchmarks in Phase 0 |
+| LLM | Nebius open models. **Measured in Step 003:** live answers DeepSeek-V4.1-Flash-1017 with thinking off (median 0.67 s to first spoken text), fallback gpt-oss-120b (`reasoning_effort: "low"`); deep model tentatively DeepSeek-V4-Pro. Thinking must stay off for live answers |
 | Compute split (Amendment 1) | **No heavy models on the laptop CPU.** Live STT on Groq (free); LLM/vision on Nebius; batch jobs (Docling, narration audio, embeddings) as Kaggle GPU notebooks; laptop runs only the server, API, DB and VAD; the phone is a client only |
 | Speech-to-text | **Measured in Step 002:** Groq `whisper-large-v3-turbo`, auto language, no prompt (median 0.52 s); fallbacks Groq `whisper-large-v3`, then Cloudflare Workers AI turbo (median 2.46 s), then a small local model |
 | TTS | Kokoro-82M for English narration (pre-generated on Kaggle); a Hinglish voice for live answers, picked by ear test in Step 004 between Kokoro (CPU) and Sarvam (Azure dropped 2026-12-17) |

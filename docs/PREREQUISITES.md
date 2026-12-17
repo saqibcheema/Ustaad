@@ -26,7 +26,7 @@ Revised by Amendment 1 (2026-12-17): heavy models run on free cloud services and
 |---|---|---|---|---|
 | **Step 002** (cloud STT) | Free **Groq** account + `GROQ_API_KEY` in `backend/.env` | **Required** | **Done 2026-12-17** (key `ustaad-dev`, no expiry; verified by the real benchmark run) | — |
 | Step 002 | Public test audio (FLEURS, Hinglish code-switched set, DEMAND noise), ~250 MB | Required | Downloaded by the Step 002 script into git-ignored `backend/spikes/inputs/` | Nothing |
-| **Step 003, 005, 007** | `NEBIUS_API_KEY` in `backend/.env` | **Required — blocker** | Not set | Paste your existing Nebius key after `NEBIUS_API_KEY=` |
+| **Step 003, 005, 007** | `NEBIUS_API_KEY` in `backend/.env` | Required | **Set** (2026-12-17, verified by a free `GET /v1/models` call) | Paid usage: every real run needs the user's OK on a credit estimate. Live answers need `reasoning_effort: "none"` (gpt-oss: `"low"`), see report 003 |
 | **Step 004** (live TTS) | Ears: listen to ~10 short clips and pick | Required | — | — |
 | Step 004 | ~~Azure for Students account~~ | **Dropped 2026-12-17** (user's decision) | — | Live-TTS candidates are now Kokoro (CPU) and Sarvam. Note: Azure for Students needs no card, but academic verification was not completed. |
 | **Step 005** (voice loop) | Browser with mic (Edge or Chrome) + **headphones** | Required | Edge built in | Headphones stop the bot hearing itself |

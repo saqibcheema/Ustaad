@@ -33,7 +33,7 @@ A Python backend on the laptop (FastAPI + Pipecat voice pipeline + one SQLite fi
 | Voice pipeline | Pipecat 1.18.0 | Open-source, self-hosted, swappable STT/LLM/TTS, built-in interruption handling | Installed (base only) |
 | Lint / tests | ruff, pytest | Fast, standard | **In use** |
 | Speech-to-text | Groq `whisper-large-v3-turbo` (fallbacks: Groq `whisper-large-v3`, then Cloudflare Workers AI Whisper turbo) | Free; measured median 0.52 s from this laptop, versus 2.46 s on Cloudflare. No model runs on the laptop | **Chosen (Step 002)**; pipeline integration in Step 005 |
-| LLM / vision | Nebius Token Factory | User's credits; OpenAI-compatible | Planned (Steps 003, 007) |
+| LLM / vision | Nebius Token Factory | User's credits; OpenAI-compatible | Live LLM measured in Step 003 (DeepSeek-V4.1-Flash, thinking off; fallback gpt-oss-120b); vision in Step 007 |
 | TTS | Kokoro-82M + a Hinglish voice | Free, local | Planned (Steps 004, 005) |
 | Book parsing | Docling | Layout, reading order, OCR, positions | Planned (Step 006) |
 | Storage | SQLite + sqlite-vec + FTS5 | One file per book, no server | Planned (Phase 1) |
@@ -93,6 +93,19 @@ uv run python -m spikes.stt.groq_bench [--providers groq,cloudflare] [--max-requ
 
 Real runs need `GROQ_API_KEY` (Groq) and `CLOUDFLARE_ACCOUNT_ID` plus `CLOUDFLARE_API_TOKEN` (Cloudflare) in `backend/.env`. Audio and results are git-ignored (`backend/spikes/inputs/`, `backend/spikes/outputs/`); the summary is `backend/spikes/outputs/stt/summary.md`. Results and choices: [docs/DECISIONS.md](docs/DECISIONS.md); explanation: [report 002](docs/development/002-cloud-stt-spike.md).
 
+### LLM benchmark (Step 003, spike code in `backend/spikes/llm/`)
+
+Run from `backend/`. Real runs use paid Nebius credits and need `NEBIUS_API_KEY` in `backend/.env`:
+
+```powershell
+uv run python -m spikes.llm.list_models                    # free: model ids and prices (no tokens used)
+uv run python -m spikes.llm.nebius_bench                   # prints the plan and worst-case cost; sends nothing
+uv run python -m spikes.llm.nebius_bench --dry-run         # fake streamer, no key, no network
+uv run python -m spikes.llm.nebius_bench --confirm-paid [--phase smoke|fast|deep|judge] [--max-usd 1.00]
+```
+
+`--max-usd` is a hard cap that includes money already recorded in the cache; cached answers are never re-sent. Results: `backend/spikes/outputs/llm/summary.md` (git-ignored). Choices: [docs/DECISIONS.md](docs/DECISIONS.md); explanation: [report 003](docs/development/003-nebius-fast-model-benchmark.md).
+
 ## 7. Step reports
 
 | Step | Report |
@@ -100,8 +113,10 @@ Real runs need `GROQ_API_KEY` (Groq) and `CLOUDFLARE_ACCOUNT_ID` plus `CLOUDFLAR
 | 000 | [Project discovery and roadmap](docs/development/000-project-discovery.md) |
 | 001 | [Repo and toolchain](docs/development/001-repo-and-toolchain.md) |
 | 002 | [Cloud speech-to-text spike](docs/development/002-cloud-stt-spike.md) |
+| 003 | [Nebius fast-model benchmark](docs/development/003-nebius-fast-model-benchmark.md) |
 
 ## 8. Known limitations
 
 - No product functionality yet.
 - Speech-to-text now runs in the cloud (Step 002 measured it). Remaining risks: Groq's free limit of 100 requests per day per model, a slow Cloudflare fallback (median 2.46 s), and noise on a real phone microphone not yet tested.
+- The live LLM is chosen by measurement (Step 003: DeepSeek-V4.1-Flash with thinking off, gpt-oss-120b as fallback), but the quality judge is from the same model family as the winner and the user has not yet judged the Roman Urdu style.

@@ -39,4 +39,27 @@ Limits of this evidence: small groups (4–8 clips, and 1 clip per noise level),
 
 Daily free usage spent on this run (2026-12-17): Groq turbo 56/100 requests, Groq large-v3 34/100, Cloudflare 56 requests.
 
-Sections for the fast LLM, voice-loop latency, the Hinglish voice, book parsing and the vision model are added when Steps 003–007 measure them.
+## Fast and deep LLM (Step 003, 2026-12-17; approved by the user)
+
+Measured on Nebius Token Factory with 20 tutor doubts (8 English, 12 Roman Urdu mix) and 5 hard why/how questions, each with a book-style excerpt ([questions.jsonl](../backend/spikes/llm/questions.jsonl)). Fast models: 3 repeats each (60 answers per model). Quality: an LLM judge (DeepSeek-V4-Pro, thinking off, answers anonymized and shuffled) scoring 1–5, plus the lead's own reading. Latency is from this laptop in Pakistan over home internet, streaming. Full table: `backend/spikes/outputs/llm/summary.md` (git-ignored); details in [report 003](development/003-nebius-fast-model-benchmark.md). Spend for the whole step ≈ **$0.32** of the approved $1.00 cap.
+
+| Fast model (settings) | First spoken text median / p90 s | tok/s median | Judge overall | USD per answer |
+|---|--:|--:|--:|--:|
+| **DeepSeek-V4.1-Flash-1017** (`reasoning_effort: none`) | 0.67 / 0.92 | 95.5 | **4.83** | 0.00026 |
+| gpt-oss-120b (`reasoning_effort: low`) | 0.67 / 0.81 | 216.2 | 4.60 | 0.00016 |
+| GLM-5.3-Flash (thinking cannot be switched off) | 3.33 / 4.76 | 154.1 | 4.47 | 0.00030 |
+| Nemotron-3_5-Lightning (`reasoning_effort: none`) | 0.59 / 0.68 | 250.9 | 4.39 | 0.00005 |
+| Qwen3-30B-A3B-Instruct-2507 | 0.61 / 0.72 | 48.0 | 4.34 | 0.00008 |
+
+| Decision | Choice | Why | Evidence |
+|---|---|---|---|
+| Live answer model | **`deepseek-ai/DeepSeek-V4.1-Flash-1017` with `reasoning_effort: "none"`** | Best quality by the judge and by reading; no markdown or emoji in 60 answers; says when the excerpt does not cover a doubt; first spoken text 0.67 s median; about $0.26 per 1,000 answers | Table above |
+| Fallback live model | `openai/gpt-oss-120b` with `reasoning_effort: "low"` | Just as fast to first word and cheaper, slightly lower quality; used markdown in 4 of 60 answers, so strip markdown before TTS. Rejects `"none"` (HTTP 400) | Same run, probe |
+| Thinking for live answers | **Off** | With thinking on, the first spoken word waits for the reasoning: GLM-5.3-Flash 3.3 s median, and 13.6 s in the smoke test; Nemotron even wrote its thinking into the answer | Smoke test and probe |
+| Not chosen | GLM-5.3-Flash, Qwen3-30B, Nemotron | GLM: thinking stayed on with every documented switch. Qwen: lowest judge score, calls the user "beta", 1 emoji. Nemotron: cheapest and fastest, but once claimed general advice was "from the excerpt"; kept in mind for cheap simple tasks | Same run |
+| Deep model (hard questions) | **Tentative: `deepseek-ai/DeepSeek-V4-Pro-0813`**, revisit in Phase 4 | Scores within noise on 5 questions (4.72 vs Kimi-K3 4.80, GLM-5.4 4.76); cheapest per answer ($0.0018 vs $0.0078 and $0.0040); thinking adds 1.7–2.9 s, fine for background research | 15 requests |
+| Judge settings | `reasoning_effort: "none"` | With thinking on, DeepSeek-V4-Pro spent all 800 tokens reasoning and returned no JSON (25 failed calls) | Report 003 §7 |
+
+Limits of this evidence: the judge is from the same family as the winner (possible self-preference, partly checked by reading); scores are lenient (many 5s); small samples; one time of day; synthetic excerpts; the user has not yet judged the Roman Urdu style.
+
+Sections for voice-loop latency, the Hinglish voice, book parsing and the vision model are added when Steps 004–007 measure them.
