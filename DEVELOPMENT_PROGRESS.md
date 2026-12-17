@@ -8,8 +8,8 @@ _Last updated: 2026-12-17_
 | Latest completed step | 001 — repo and toolchain |
 | Latest report | [docs/development/001-repo-and-toolchain.md](docs/development/001-repo-and-toolchain.md) |
 | Repository | <https://github.com/saqibcheema/Ustaad> (public, `main`) |
-| Waiting on | User: manual test of Step 001; approval to start Step 002 |
-| Next proposed step | 002 — speech-to-text spike (local, free) |
+| Waiting on | User: approval of [Amendment 1](docs/development/000-project-discovery.md) (heavy models off the laptop; public test audio); a free Groq API key for Step 002 |
+| Next proposed step | 002 — cloud speech-to-text spike on public recordings (Groq, free) |
 
 ## Steps
 

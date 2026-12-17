@@ -61,6 +61,8 @@ Everything the user asked for, every answer they gave, and every option we rejec
 - **v1 is only for the user.**
 - **Online first.** The user asked whether local RAG + real-time talk could work fully offline; answer below. Offline comes after online works.
 - The user thought the data might be NoSQL and asked for the best database to be chosen by analysis (→ SQLite hybrid, see PLAN.md section 3).
+- **(2026-12-17) Don't run the heavy models on the laptop CPU.** The user expects CPU inference to cause problems, both now and when using the app live from the phone. Use free GPUs and free hosted services instead (Kaggle, Colab, free spaces from companies, free API tiers). The plan amendment in [development/000 §Amendment 1](development/000-project-discovery.md) works out which workloads go where.
+- **(2026-12-17) No personal recordings for now.** The user has no time to record; Step 002 should test speech-to-text on public recordings from the internet with known transcripts instead.
 
 ---
 

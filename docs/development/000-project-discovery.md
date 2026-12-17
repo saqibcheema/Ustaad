@@ -246,3 +246,78 @@ Nothing is built. Planning and process documents are complete.
 
 - **Next:** Step 001, repo and toolchain.
 - **Needs from the user:** approval of this plan, and of installing uv and ffmpeg via winget.
+
+---
+
+## Amendment 1 (2026-12-17): move heavy models off the laptop — **Proposed, waiting for approval**
+
+The sections above are kept as approved. This amendment changes Phase 0 Steps 002–008 and the compute plan. It is not in effect until the user approves it.
+
+### A1.1 New requirements from the user
+
+1. **Don't run the heavy models on the laptop CPU.** Use free GPUs and free hosted services (Kaggle, Colab, free company tiers) instead.
+2. **No personal recordings for now.** Test speech-to-text on public recordings with known transcripts.
+
+Recorded in [CONTEXT.md §2](../CONTEXT.md).
+
+### A1.2 What the research found
+
+Researched by two subagents. The rows marked **checked** were re-checked directly by Claude (Groq's rate-limit page, Colab FAQ, Hugging Face API, the installed Pipecat package).
+
+| Finding | Status |
+|---|---|
+| **Groq** free API: `whisper-large-v3-turbo` and `whisper-large-v3`. Limits: 10 requests/min, **100 requests/day**, 1,800 audio-s/hour, 7,200 audio-s/day | Checked |
+| Pipecat 1.18 has `GroqSTTService` (default model `whisper-large-v3-turbo`) | Checked |
+| Groq TTS is English/Arabic only (no Hindi) | Verified (docs) |
+| **Nebius** has no speech-to-text or TTS models | Verified (absence in docs) |
+| **Cloudflare Workers AI** free: `whisper-large-v3-turbo`, ~214 audio-min/day; Pipecat has **no** Cloudflare service (a small custom adapter would be needed) | Pricing verified; no Pipecat module (checked) |
+| **Colab free** forbids "connecting to remote proxies" and remote control such as SSH, so it cannot host a live server | Checked |
+| **Kaggle** free: about 30 GPU-hours/week (T4×2 or P100), 9–12 h sessions, phone verification needed. Suited to batch jobs run as notebooks, not to a live server | Secondary sources only |
+| **Hugging Face Spaces**: a free account can host 2 ZeroGPU Spaces, but callers get only ~5 GPU-min/day, so it's not usable for live speech | Verified (docs) |
+| One-time credits (Deepgram $200, AssemblyAI $50, Speechmatics $100, Gladia €50, Sarvam ₹100) run out; usable for comparison, not as the daily path | Verified (pricing pages) |
+| Mistral Voxtral: free plan returns HTTP 402, so it needs paid credits | Verified (docs) |
+| **No free recurring cloud TTS with a Hindi/Hinglish voice was confirmed.** Azure's free F0 tier (0.5M characters/month) has hi-IN/ur-PK voices, but whether sign-up needs a card is unverified (Azure for Students may avoid it) | Unverified |
+| Kokoro-82M is small (82M parameters). A third-party CPU benchmark shows ~1.6× faster than real time | Unverified for this CPU |
+| Public test audio: **FLEURS** (en_us, ur_pk, hi_in; CC-BY-4.0, open) and **`addyo07/noisy-hinglish-asr`** (Hinglish code-switched + real noisy English; Apache-2.0 label, open; `hinglish_clean` 100 MB). Street/vehicle noise for mixing: **DEMAND** STRAFFIC (~119 MB) | Checked (HF API); DEMAND verified (Zenodo) |
+
+### A1.3 Where each workload runs (proposed)
+
+| Workload | Runs on | Why |
+|---|---|---|
+| Live speech-to-text | **Groq** (cloud GPU, free) | Fastest free option with Pipecat support. Only detected speech is sent, not narration, so the audio limits are ample. The **100 requests/day** limit is the real constraint (see A1.5). |
+| Fallback speech-to-text | Cloudflare Workers AI Whisper (free, custom adapter), then a small local model as a last resort | Keeps working if Groq's daily limit runs out or Groq changes its free tier |
+| Voice activity detection (Silero) | **Laptop**, unavoidable | ~2 MB model, under 1 ms per audio chunk. It has to be local to stop audio instantly; a network round trip would make "stop" slow. |
+| LLM and vision | Nebius (cloud) | Unchanged |
+| Book narration audio (Kokoro, whole book) | **Kaggle GPU**, batch | Generated once per book, then played back with zero compute |
+| Book parsing (Docling, OCR), embeddings, heavy Hinglish TTS pre-generation | **Kaggle GPU**, batch | Run as Kaggle notebooks pushed from the laptop with the Kaggle API; results downloaded |
+| Live TTS for short spoken answers | **Decided by test in Step 004:** Azure F0 (cloud, if usable without a card), Kokoro on CPU (82M, light), or Sarvam (one-time credit, for comparison) | No free cloud Hindi TTS is confirmed. If the cloud option fails, Kokoro is the only model left on the laptop, and it is light, not heavy. |
+| Pipecat server, API, SQLite | Laptop | Light work once the models are elsewhere. Free always-on cloud servers (Oracle, Google e2-micro) need a card, so they stay out of v1. |
+| Phone | **Client only** | The phone never runs models. It only sends and receives audio and shows the PDF. |
+
+### A1.4 Revised Phase 0 steps (replaces 002–008 in §6)
+
+| Step | What | Runs where | Paid? | Needs from the user |
+|---|---|---|---|---|
+| **002 Cloud STT spike** | ~30 public clips: FLEURS en_us/ur_pk/hi_in + Hinglish code-switched + real noisy English + clean clips mixed with DEMAND street noise at 20/10/5 dB. Through Groq `whisper-large-v3-turbo` and `whisper-large-v3`. Measures latency from this laptop to Groq, word/character error rate, and language handling. Audio stays in git-ignored folders. | Laptop only sends HTTP requests (no model runs locally) | Free | **Groq account + API key** in `backend/.env` |
+| **003 Nebius fast-model benchmark** | Unchanged | Nebius | Small credits | Nebius key |
+| **004 Live TTS test** (moved before the voice loop) | Same 10 Hinglish answer sentences through each live-TTS candidate; speed and first-audio time measured; you choose by ear | Azure / laptop CPU / Sarvam | Free | Listening to ~10 clips. Optional: Azure for Students account |
+| **005 Voice loop spike** | Browser → local VAD → Groq STT → Nebius LLM → chosen TTS → browser; end-to-end latency and stop time | Laptop + clouds | Tiny credits | Talk to the bot for a few minutes (headphones) |
+| **006 Book parsing spike** | Docling on a text PDF, a scanned PDF, an EPUB and a PPTX. Uses **public open-licence samples** (e.g. arXiv paper, public-domain scanned book, Project Gutenberg EPUB, sample PPTX) so it doesn't depend on your files | **Kaggle GPU** | Free | **Kaggle account** (phone-verified) **+ API token** |
+| **007 Vision spike** | Nebius vision candidates on ~5 diagrams/tables from the same public samples | Nebius | Small credits | Nebius key |
+| **008 Phase 0 review** | Unchanged | — | Free | Approve the Phase 1 plan |
+
+Batch narration audio and embeddings move to Kaggle in Phase 1.
+
+### A1.5 Risks and honest caveats
+
+- **Groq 100 requests/day.** Each thing you say is one request (questions and commands like "next"). A heavy day with 2 sessions could reach it, and false triggers from bike noise also count. Mitigations: tune the VAD, handle "stop" locally (VAD stops audio before any STT runs), fall back to Cloudflare, then a small local model. Step 002 records the request count per test.
+- **Free tiers change.** Every service sits behind a Pipecat service class or a small adapter, so swapping providers is a config change.
+- **Network latency from Pakistan** to US data centres adds round-trip time to every request. Step 002 measures it.
+- **Privacy:** your voice snippets go to Groq (and to Cloudflare if used), in addition to book text going to Nebius. Nothing else leaves the laptop.
+- **Public clips are not your voice.** FLEURS is clean read speech, and the Hinglish set is Indian-accented. A short check with your own voice is still advised before Phase 3 (a few minutes, when you have time).
+- The laptop still runs light work: the server, VAD, and possibly Kokoro for live answers.
+
+### A1.6 Approval needed
+
+1. This compute split and the revised Phase 0 steps.
+2. Creating the free accounts is your action (Claude can't create accounts): **Groq** now (for Step 002); **Kaggle** before Step 006; optional Cloudflare and Azure for Students. Keys go into `backend/.env`, the Kaggle token into `%USERPROFILE%\.kaggle\kaggle.json`. Never paste keys into the chat.
