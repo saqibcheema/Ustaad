@@ -1,0 +1,36 @@
+# Secrets: real keys live only in .env files, never in Git
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+build/
+dist/
+
+# Node (web app, from Phase 2)
+node_modules/
+
+# Book packs, audio and downloaded models (large, personal, re-creatable)
+# (root-anchored, so a code package named `models` is never ignored)
+/data/
+/models/
+*.onnx
+
+# Spike inputs and outputs (user recordings, sample books, measurement dumps)
+backend/spikes/inputs/
+backend/spikes/outputs/
+
+# Local Claude Code settings
+.claude/settings.local.json
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

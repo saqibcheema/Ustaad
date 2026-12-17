@@ -1,0 +1,41 @@
+# Development progress
+
+_Last updated: 2026-12-17_
+
+| | |
+|---|---|
+| Current phase | PLAN.md Phase 0 (setup and spikes) |
+| Latest completed step | 001 — repo and toolchain (first Git commit pending the user's Git name/email) |
+| Latest report | [docs/development/001-repo-and-toolchain.md](docs/development/001-repo-and-toolchain.md) |
+| Waiting on | User: Git name/email for the first commit; manual test of Step 001; approval to start Step 002 |
+| Next proposed step | 002 — speech-to-text spike (local, free) |
+
+## Steps
+
+| Step | Status |
+|---|---|
+| 000 Discovery and roadmap | Approved 2026-12-17 |
+| 001 Repo and toolchain | Done and verified; commit pending |
+| 002 STT spike | Pending (needs ~10 recorded sentences from the user) |
+| 003 Nebius fast-model benchmark | Pending; **blocked** until the user adds `NEBIUS_API_KEY` to `backend/.env` |
+| 004 Voice loop spike | Pending (needs 002, 003) |
+| 005 Hinglish voice ear test | Pending |
+| 006 Book parsing spike | Pending (needs 4 sample files) |
+| 007 Vision spike | Pending; needs the Nebius key and 5 figure pages |
+| 008 Phase 0 review | Pending |
+
+## Test and build status (2026-12-17, in `backend/`)
+
+| Check | Result |
+|---|---|
+| `uv run pytest` | 3 passed |
+| `uv run ruff check .` | All checks passed |
+| `uv run ruff format --check .` | 2 files already formatted |
+| `uv lock --check` | Lockfile in sync (53 packages) |
+
+## Known risks
+
+- CPU speech-to-text latency on the laptop's i5-1245U (measured in Step 002).
+- Nebius model ids differ from the original plan; confirmed in Step 003.
+- Hinglish TTS speed on CPU (Step 005).
+- Full list: report 000 §4.2 and PLAN.md §7.

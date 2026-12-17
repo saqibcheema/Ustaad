@@ -1,0 +1,101 @@
+# Ustaad: project memory for Claude
+
+Read this first in every session. The product plan is in [PLAN.md](PLAN.md); every requirement, decision and answer from the planning conversation is in [docs/CONTEXT.md](docs/CONTEXT.md). Don't make the user explain things again that are written there.
+
+## Mandatory instruction files
+
+These are the project's operating instructions, not suggestions. Read and follow both before any implementation change:
+
+- @docs/DEVELOPMENT_WORKFLOW.md
+- @docs/DOCUMENTATION_STANDARD.md
+
+## Session-start requirements
+
+At the beginning of every new session:
+
+1. Read this file and both instruction files above.
+2. Read `DEVELOPMENT_PROGRESS.md` and the latest report in `docs/development/` if they exist.
+3. Inspect the code and Git state before assuming what is or isn't implemented.
+4. Identify the last verified milestone, unfinished work, known issues and the next approved task.
+5. If the next task is unclear, ask the user rather than guessing.
+
+## Non-negotiable working rules
+
+- Follow the approved roadmap one step at a time. **No implementation before the user approves the plan.**
+- After each step: run checks, write the step report, update `DEVELOPMENT_PROGRESS.md` and `PROJECT_DOCUMENTATION.md`, give manual test instructions, then **stop and wait for approval**. Never proceed past an approval gate based on silence.
+- Never claim tests, integrations or features work unless verified. Never invent output.
+- Preserve working code; change only what is justified.
+- Use connectors, plugins, tools and agents only when relevant and actually available; verify their capabilities first.
+- No paid usage (Nebius, Olostep), deployment, publishing or irreversible action without the user's explicit OK for that step.
+- If instructions conflict with repository reality, explain the conflict and propose a safe resolution before consequential changes.
+- If a requirement here conflicts with something the user says now, the user's latest word wins; update this file and `docs/CONTEXT.md`.
+
+## Model and effort per task (user rule, 2026-12-17)
+
+When delegating work to subagents, pick the model and effort by the task's complexity:
+
+| Task kind | Model | Effort |
+|---|---|---|
+| Mechanical: env checks, file listing, running a known command, simple edits, formatting | Haiku | low |
+| Moderate: docs/library research, routine feature code, writing tests, step reports | Sonnet | medium |
+| Hard: architecture, tricky debugging, real-time voice pipeline, cache/interruption logic, security review, final reviews | Opus | high |
+
+Give each agent a bounded task, clear expected output and the context it needs. Review and verify agent output before using it. Never let two agents edit the same files at once.
+
+## Who you're working with
+
+- A Pakistani student and developer. Talk in a Roman Urdu + English mix, with technical terms in English. Repository documentation is written in clear English (per the documentation standard).
+- Give a reason for every technology choice. Ask the user to confirm decisions that are theirs (use the question tool with options).
+- Wants to **learn how it was built**: step reports must explain the technology and code, not just list changes.
+- **Budget is zero.** Only paid resources: **Nebius Token Factory credits** (LLMs, embeddings, vision) and **Olostep credits** (web search/scrape). Everything else must be free or open source.
+- **Hardware:** PC with 32 GB DDR4 RAM and an NVIDIA GPU with only 2 GB VRAM (treat as CPU-only). Free Kaggle/Colab GPUs for batch jobs.
+- **Skills:** confident in Kotlin (Android); knows Flutter/Dart; backend in Python.
+
+## The product in one paragraph
+
+Ustaad (working name): an audiobook for any book (text PDF, scanned PDF, EPUB, PPTX) that turns into a tutor on a live voice call the moment you speak. Made for learning from books (marketing, self-learning, technical) while eating or riding a bike. Default narration is the book's original English; explanations use English technical terms with a light Roman Urdu touch. The PDF is highlighted where it's reading and red dots point at diagram steps while the voice explains them. It answers doubts from the book (RAG) and the web, does deep research in the background without going silent, can be stopped instantly and told to start from any paragraph, and caches everything so LLM credits are spent only when needed.
+
+## Status
+
+See `DEVELOPMENT_PROGRESS.md` for the live status. Summary as of 2026-12-17:
+
+- Planning complete. The user chose to start building (not product/market brainstorming first).
+- Discovery audit and roadmap written in `docs/development/000-project-discovery.md`; **waiting for the user's approval** before any implementation.
+- Claude Code setup: plugins superpowers, frontend-design, security-guidance, context7 (user scope); Playwright MCP (user scope); Context7 MCP connected (API-key server `context7-key`). ECC plugin uninstalled.
+
+## Key decisions (reasons in PLAN.md section 1)
+
+| Area | Decision |
+|---|---|
+| v1 scope | Only the user, online first; offline later |
+| Voice framework | Pipecat (Python), `SmallWebRTCTransport`, Tailscale to reach the PC from the phone |
+| LLM | Nebius open models, chosen by measured benchmarks in Phase 0 |
+| Speech-to-text | faster-whisper large-v3-turbo on CPU (test `urdu-whisper-turbo`; Groq free tier fallback) |
+| TTS | Kokoro-82M for English narration; a Hinglish voice for answers, picked by ear test |
+| Default narration mode | Original English (no LLM needed for narration) |
+| Book parsing | Docling (reads EPUB/PPTX natively now; converting to PDF first is kept for the PDF viewer until Step 006 decides); a Nebius vision model for figures/tables, chosen in Step 007 (Qwen2.5-VL is no longer in the catalog) |
+| Database | SQLite (tables + JSON columns) + sqlite-vec + FTS5, one file per book; PostgreSQL only if it becomes a multi-user product |
+| Backend | FastAPI + SQLModel + asyncio jobs |
+| Web frontend | Vite + React 19 + TSX + Tailwind 4 + shadcn/ui + Pipecat UI + react-pdf |
+| Android (Phase 6) | Kotlin + Jetpack Compose + Pipecat official Android SDK |
+| Web research | Olostep + book RAG, parallel, overview-first |
+
+## How the two plans fit together
+
+- **PLAN.md phases (0–6)** are the product roadmap. **DEVELOPMENT_WORKFLOW.md stages** are the engineering process applied to every step. To avoid confusion, call the workflow's items "SDLC stages" and PLAN.md's items "Phases".
+- Each PLAN.md phase is split into numbered **steps**; every step gets its own report `docs/development/NNN-<step>.md` and its own approval gate.
+- Measured model/voice/STT results and final choices go in `docs/DECISIONS.md` (the step report links to it).
+
+## Documentation map
+
+| File | Purpose |
+|---|---|
+| `PLAN.md` | Product roadmap and design decisions |
+| `docs/CONTEXT.md` | Every requirement and answer from planning |
+| `docs/DEVELOPMENT_WORKFLOW.md` | SDLC process (mandatory) |
+| `docs/DOCUMENTATION_STANDARD.md` | Report format (mandatory) |
+| `docs/development/NNN-*.md` | One chronological report per step |
+| `docs/DECISIONS.md` | Measured benchmark results and final model/voice choices |
+| `docs/architecture/*.md` | Only the architecture docs the real product needs |
+| `DEVELOPMENT_PROGRESS.md` | Live status tracker |
+| `PROJECT_DOCUMENTATION.md` | Master product and engineering guide |
