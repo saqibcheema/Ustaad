@@ -4,7 +4,7 @@ Repository: <https://github.com/saqibcheema/Ustaad>
 
 The master guide to the product and its engineering. Detailed history is in the step reports under [docs/development/](docs/development/); measured choices are in [docs/DECISIONS.md](docs/DECISIONS.md).
 
-> **Implementation status (2026-12-17):** only the toolchain exists (Step 001). Everything described under "Planned" is design, not code.
+> **Implementation status (2026-12-17):** the toolchain (Step 001) and a measured speech-to-text benchmark (Step 002, spike code only) exist. There is no product code yet. Everything described under "Planned" is design, not code.
 
 ## 1. Product
 
@@ -32,7 +32,7 @@ A Python backend on the laptop (FastAPI + Pipecat voice pipeline + one SQLite fi
 | Python runtime | Python 3.12 via uv | Reproducible venv and lockfile; ML/audio wheels support 3.12 | **In use** |
 | Voice pipeline | Pipecat 1.18.0 | Open-source, self-hosted, swappable STT/LLM/TTS, built-in interruption handling | Installed (base only) |
 | Lint / tests | ruff, pytest | Fast, standard | **In use** |
-| Speech-to-text | faster-whisper (CPU) | Free, local | Planned (Step 002) |
+| Speech-to-text | Groq `whisper-large-v3-turbo` (fallbacks: Groq `whisper-large-v3`, then Cloudflare Workers AI Whisper turbo) | Free; measured median 0.52 s from this laptop, versus 2.46 s on Cloudflare. No model runs on the laptop | **Chosen (Step 002)**; pipeline integration in Step 005 |
 | LLM / vision | Nebius Token Factory | User's credits; OpenAI-compatible | Planned (Steps 003, 007) |
 | TTS | Kokoro-82M + a Hinglish voice | Free, local | Planned (Steps 004, 005) |
 | Book parsing | Docling | Layout, reading order, OCR, positions | Planned (Step 006) |
@@ -64,7 +64,7 @@ docs/
 
 ## 5. Configuration and security
 
-- Secrets (Nebius, Olostep, optional Groq/Hugging Face keys) live in `backend/.env`, which Git ignores. `backend/.env.example` lists the names with empty values. The user fills in `.env` themselves.
+- Secrets (Nebius, Olostep, Groq, Cloudflare account id and token, Kaggle token, optional Hugging Face token) live in `backend/.env`, which Git ignores. `backend/.env.example` lists the names with empty values. The user fills in `.env` themselves.
 - Planned: the backend listens only on `127.0.0.1` (and later the Tailscale interface), never on the open internet.
 
 ## 6. How to install, run and test
@@ -81,14 +81,27 @@ uv run ruff format --check .   # formatting check
 
 There is no app to run yet.
 
+### Speech-to-text benchmark (Step 002, spike code in `backend/spikes/stt/`)
+
+Run from `backend/` (the `spikes` dependency group is installed by default; use the full path to `uv` if it is not on PATH):
+
+```powershell
+uv run python -m spikes.stt.fetch_data            # download the 34 public clips (~18 MB), safe to repeat
+uv run python -m spikes.stt.groq_bench --dry-run  # no network, fake transcriber, separate output files
+uv run python -m spikes.stt.groq_bench [--providers groq,cloudflare] [--max-requests N]   # real run; cached requests are never re-sent
+```
+
+Real runs need `GROQ_API_KEY` (Groq) and `CLOUDFLARE_ACCOUNT_ID` plus `CLOUDFLARE_API_TOKEN` (Cloudflare) in `backend/.env`. Audio and results are git-ignored (`backend/spikes/inputs/`, `backend/spikes/outputs/`); the summary is `backend/spikes/outputs/stt/summary.md`. Results and choices: [docs/DECISIONS.md](docs/DECISIONS.md); explanation: [report 002](docs/development/002-cloud-stt-spike.md).
+
 ## 7. Step reports
 
 | Step | Report |
 |---|---|
 | 000 | [Project discovery and roadmap](docs/development/000-project-discovery.md) |
 | 001 | [Repo and toolchain](docs/development/001-repo-and-toolchain.md) |
+| 002 | [Cloud speech-to-text spike](docs/development/002-cloud-stt-spike.md) |
 
 ## 8. Known limitations
 
 - No product functionality yet.
-- Main open risk: speech-to-text latency on the laptop CPU (i5-1245U), measured in Step 002.
+- Speech-to-text now runs in the cloud (Step 002 measured it). Remaining risks: Groq's free limit of 100 requests per day per model, a slow Cloudflare fallback (median 2.46 s), and noise on a real phone microphone not yet tested.

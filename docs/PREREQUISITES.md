@@ -24,14 +24,14 @@ Revised by Amendment 1 (2026-12-17): heavy models run on free cloud services and
 
 | Needed for | Item | Required? | State | What to do |
 |---|---|---|---|---|
-| **Step 002** (cloud STT) | Free **Groq** account + `GROQ_API_KEY` in `backend/.env` | **Required — blocker** | Not set | Sign up at console.groq.com, create an API key, paste it after `GROQ_API_KEY=` in `backend/.env`. Never paste keys in chat. |
+| **Step 002** (cloud STT) | Free **Groq** account + `GROQ_API_KEY` in `backend/.env` | **Required** | **Done 2026-12-17** (key `ustaad-dev`, no expiry; verified by the real benchmark run) | — |
 | Step 002 | Public test audio (FLEURS, Hinglish code-switched set, DEMAND noise), ~250 MB | Required | Downloaded by the Step 002 script into git-ignored `backend/spikes/inputs/` | Nothing |
 | **Step 003, 005, 007** | `NEBIUS_API_KEY` in `backend/.env` | **Required — blocker** | Not set | Paste your existing Nebius key after `NEBIUS_API_KEY=` |
 | **Step 004** (live TTS) | Ears: listen to ~10 short clips and pick | Required | — | — |
-| Step 004 | **Azure for Students** account (free TTS tier with Hindi/Urdu voices) | Optional candidate | Not set | Needs your student email; card requirement to be confirmed at sign-up |
+| Step 004 | ~~Azure for Students account~~ | **Dropped 2026-12-17** (user's decision) | — | Live-TTS candidates are now Kokoro (CPU) and Sarvam. Note: Azure for Students needs no card, but academic verification was not completed. |
 | **Step 005** (voice loop) | Browser with mic (Edge or Chrome) + **headphones** | Required | Edge built in | Headphones stop the bot hearing itself |
-| **Step 006** (parsing) | Free **Kaggle** account, **phone-verified** (needed for GPU and internet in notebooks), and a Kaggle API token on this laptop | **Required** | Not set | Sign up at kaggle.com, verify phone in Settings, create an API token in Settings → API |
-| Optional fallback | Free **Cloudflare** account + Workers AI token (backup speech-to-text) | Optional | Not set | Only needed if Groq's 100 requests/day is not enough |
+| **Step 006** (parsing) | Free **Kaggle** account, **phone-verified** (needed for GPU and internet in notebooks), and `KAGGLE_API_TOKEN` in `backend/.env` | **Required** | **Done 2026-12-17**: account `saqibcheema981`, phone verified (by the user), token `ustaad-batch` checked with Kaggle CLI 2.2.5 (a fake token fails, the real one resolves the username) | The new-style token (`KGAT_...`) is read from the `KAGGLE_API_TOKEN` environment variable; the old `kaggle.json` file is not used |
+| Fallback STT | Free **Cloudflare** account + `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` (Workers AI Read/Edit) in `backend/.env` | Optional (backup when Groq's 100 requests/day run out) | **Done 2026-12-17**: token `ustaad-stt-fallback` verified active; `@cf/openai/whisper-large-v3-turbo` is available on the account | — |
 | **Phase 2/3** (phone) | Tailscale on the laptop and the phone (free personal plan) | **Required** for phone use | Not installed | Installed when Phase 2/3 starts. The laptop must not sleep while serving the phone. |
 | **Phase 4** (deep research) | `OLOSTEP_API_KEY` in `backend/.env` | **Required** | Not set | Add when Phase 4 starts. The Olostep connector in Claude's session can't be used by the app. |
 | **Phase 6** (Android) | Android Studio + JDK | **Required** | Not checked | Checked when Phase 6 starts. |
@@ -54,4 +54,5 @@ Revised by Amendment 1 (2026-12-17): heavy models run on free cloud services and
 | Git prints "LF will be replaced by CRLF" warnings | Harmless (Windows line-ending conversion, `core.autocrlf=true`) | Ignore |
 | Laptop CPU (i5-1245U, low-power) | Too weak for heavy live models | Heavy models run on Groq / Nebius / Kaggle (Amendment 1); the laptop runs only light work |
 | Large downloads ahead | Docling + PyTorch and its models now download on Kaggle, not the laptop; the laptop needs Kokoro (≈ 0.3 GB) only if it is chosen for live answers | Sizes are approximate; each download is stated before the step that needs it |
+| Kaggle CLI 2.2.5 from PyPI is missing its `six` dependency | `kaggle` crashes with `ModuleNotFoundError: No module named 'six'` | Run it as `uv tool run --from "kaggle>=1.8" --with six kaggle ...` (or add `six` next to it when it becomes a project dependency in Step 006) |
 | The repository is **public** | Anything committed is visible to everyone | Secrets only in `backend/.env`; recordings and books only in git-ignored folders |

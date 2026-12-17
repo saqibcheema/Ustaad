@@ -11,6 +11,12 @@ dependencies = [
 requires = ["uv_build>=0.13.16,<0.14.0"]
 build-backend = "uv_build"
 
+[tool.uv]
+# Install the spike tools by default too, so `uv run pytest` and the spike
+# commands work on a fresh checkout. They stay out of the product's own
+# runtime dependencies ([project].dependencies).
+default-groups = ["dev", "spikes"]
+
 [tool.ruff]
 line-length = 100
 target-version = "py312"
@@ -23,9 +29,16 @@ select = ["E", "F", "I", "B", "UP", "SIM", "ASYNC"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-ra"
+pythonpath = ["."]
 
 [dependency-groups]
 dev = [
     "pytest>=9.2.0",
     "ruff>=0.17.7",
+]
+spikes = [
+    "groq>=1.7.0",
+    "httpx>=0.29.0",
+    "jiwer>=4.0.0",
+    "python-dotenv>=1.2.4",
 ]

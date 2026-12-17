@@ -5,11 +5,11 @@ _Last updated: 2026-12-17_
 | | |
 |---|---|
 | Current phase | PLAN.md Phase 0 (setup and spikes) |
-| Latest completed step | 001 — repo and toolchain |
-| Latest report | [docs/development/001-repo-and-toolchain.md](docs/development/001-repo-and-toolchain.md) |
+| Latest completed step | 002 — cloud speech-to-text spike (complete, awaiting user approval) |
+| Latest report | [docs/development/002-cloud-stt-spike.md](docs/development/002-cloud-stt-spike.md) |
 | Repository | <https://github.com/saqibcheema/Ustaad> (public, `main`) |
-| Waiting on | User: free Groq API key in `backend/.env` (for the real Step 002 run) |
-| In progress | 002 — cloud speech-to-text spike on public recordings (Groq, free); Amendment 1 approved 2026-12-17 |
+| Next proposed step | 003 — Nebius fast-model benchmark (awaiting user approval) |
+| Blockers | `NEBIUS_API_KEY` in `backend/.env` (Steps 003, 005, 007) and the user's OK on the Step 003 credit estimate before any paid call. Groq, Cloudflare and Kaggle are set up (Kaggle token verified for Step 006) |
 
 ## Steps
 
@@ -17,11 +17,11 @@ _Last updated: 2026-12-17_
 |---|---|
 | 000 Discovery and roadmap | Approved 2026-12-17 |
 | 001 Repo and toolchain | Done, verified, committed and pushed |
-| 002 Cloud STT spike | **In progress**: benchmark code being built; real run needs `GROQ_API_KEY` |
-| 003 Nebius fast-model benchmark | Pending; needs `NEBIUS_API_KEY` |
-| 004 Live TTS ear test | Pending |
+| 002 Cloud STT spike | **Complete, awaiting approval.** Groq `whisper-large-v3-turbo` chosen (median 0.52 s); Groq large-v3 and Cloudflare turbo are fallbacks. 146 real requests, 0 errors. Committed locally, not pushed |
+| 003 Nebius fast-model benchmark | Proposed next; needs `NEBIUS_API_KEY` and OK on a credit estimate |
+| 004 Live TTS ear test | Pending; candidates are Kokoro (CPU) and Sarvam (Azure dropped by the user) |
 | 005 Voice loop spike | Pending (needs 002, 003, 004) |
-| 006 Book parsing spike (Kaggle GPU) | Pending; needs a phone-verified Kaggle account + API token |
+| 006 Book parsing spike (Kaggle GPU) | Pending; Kaggle account and token are ready |
 | 007 Vision spike | Pending; needs `NEBIUS_API_KEY` |
 | 008 Phase 0 review | Pending |
 
@@ -29,20 +29,23 @@ _Last updated: 2026-12-17_
 
 | Check | Result |
 |---|---|
-| `uv run pytest` | 3 passed |
+| `uv run pytest -q` | 20 passed |
 | `uv run ruff check .` | All checks passed |
-| `uv run ruff format --check .` | 2 files already formatted |
-| `uv lock --check` | Lockfile in sync (53 packages) |
-| `pip-audit` (via `uv tool run`) | No known vulnerabilities |
-| Smoke test on version drift (scratch copy) | Fails as intended |
+| `uv run ruff format --check .` | 10 files already formatted |
+| Benchmark dry-run, second run | Sends 0 requests (cache works) |
+| Real benchmark | 146 requests (Groq 90, Cloudflare 56), 0 errors |
 
 ## Environment
 
-Required and optional tools, per step: [docs/PREREQUISITES.md](docs/PREREQUISITES.md). Current blockers: `GROQ_API_KEY` (Step 002), `NEBIUS_API_KEY` (Steps 003, 005, 007), Kaggle account + token (Step 006).
+Required and optional tools, per step: [docs/PREREQUISITES.md](docs/PREREQUISITES.md). Current blocker: `NEBIUS_API_KEY` (Steps 003, 005, 007).
 
 ## Known risks
 
-- Groq free tier: 100 speech-to-text requests/day; network latency from Pakistan (measured in Step 002).
+- Groq free tier: 100 requests/day per model (turbo used 56 and large-v3 34 in this step's run). Real 429 handling and whether per-model limits are independent are not verified.
+- Cloudflare fallback is slow: median 2.46 s, p90 5.51 s, max 10.19 s.
+- Noise and wind were not tested on a real phone microphone; real distant-mic audio gave about 50% WER.
+- Transcript script mixes (Urdu, Devanagari, Roman) in the same output; Hinglish references are Devanagari, so Hinglish scores overstate errors.
+- Small sample sizes (4 to 8 clips per group).
 - Nebius model ids differ from the original plan; confirmed in Step 003.
-- Hinglish TTS speed on CPU (Step 005).
+- Hinglish TTS speed on CPU (Steps 004 and 005).
 - Full list: report 000 §4.2 and PLAN.md §7.
