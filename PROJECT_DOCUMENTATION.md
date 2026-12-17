@@ -1,5 +1,7 @@
 # Ustaad — project documentation
 
+Repository: <https://github.com/saqibcheema/Ustaad>
+
 The master guide to the product and its engineering. Detailed history is in the step reports under [docs/development/](docs/development/); measured choices are in [docs/DECISIONS.md](docs/DECISIONS.md).
 
 > **Implementation status (2026-12-17):** only the toolchain exists (Step 001). Everything described under "Planned" is design, not code.

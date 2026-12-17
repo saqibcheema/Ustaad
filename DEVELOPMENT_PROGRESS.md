@@ -5,9 +5,10 @@ _Last updated: 2026-12-17_
 | | |
 |---|---|
 | Current phase | PLAN.md Phase 0 (setup and spikes) |
-| Latest completed step | 001 — repo and toolchain (first Git commit pending the user's Git name/email) |
+| Latest completed step | 001 — repo and toolchain |
 | Latest report | [docs/development/001-repo-and-toolchain.md](docs/development/001-repo-and-toolchain.md) |
-| Waiting on | User: Git name/email for the first commit; manual test of Step 001; approval to start Step 002 |
+| Repository | <https://github.com/saqibcheema/Ustaad> (public, `main`) |
+| Waiting on | User: manual test of Step 001; approval to start Step 002 |
 | Next proposed step | 002 — speech-to-text spike (local, free) |
 
 ## Steps
@@ -15,7 +16,7 @@ _Last updated: 2026-12-17_
 | Step | Status |
 |---|---|
 | 000 Discovery and roadmap | Approved 2026-12-17 |
-| 001 Repo and toolchain | Done and verified; commit pending |
+| 001 Repo and toolchain | Done, verified, committed and pushed |
 | 002 STT spike | Pending (needs ~10 recorded sentences from the user) |
 | 003 Nebius fast-model benchmark | Pending; **blocked** until the user adds `NEBIUS_API_KEY` to `backend/.env` |
 | 004 Voice loop spike | Pending (needs 002, 003) |

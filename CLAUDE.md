@@ -60,7 +60,8 @@ Ustaad (working name): an audiobook for any book (text PDF, scanned PDF, EPUB, P
 See `DEVELOPMENT_PROGRESS.md` for the live status. Summary as of 2026-12-17:
 
 - Planning complete. The user chose to start building (not product/market brainstorming first).
-- Discovery audit and roadmap written in `docs/development/000-project-discovery.md`; **waiting for the user's approval** before any implementation.
+- Roadmap approved (report 000). Step 001 (repo and toolchain) done.
+- Public GitHub repo: `https://github.com/saqibcheema/Ustaad` (remote `origin`, HTTPS; no SSH key on this machine; `gh` is signed in as saqibcheema). Commit identity is repo-local: Saqib Cheema with the GitHub no-reply email. The repo is public: never commit secrets.
 - Claude Code setup: plugins superpowers, frontend-design, security-guidance, context7 (user scope); Playwright MCP (user scope); Context7 MCP connected (API-key server `context7-key`). ECC plugin uninstalled.
 
 ## Key decisions (reasons in PLAN.md section 1)

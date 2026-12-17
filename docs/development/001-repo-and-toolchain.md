@@ -6,7 +6,7 @@
 | Title | Repo and toolchain |
 | Date | 2026-12-17 |
 | Phase | Phase 0 (setup and spikes) in [PLAN.md](../../PLAN.md) |
-| Status | **Complete except the first Git commit, which waits on the user's Git name/email (see sections 7 and 10)** |
+| Status | **Complete** (the first commit was made and pushed after this report was written; see "Update" at the end) |
 | Product code changed | None (there is no product code yet) |
 
 This report follows [DOCUMENTATION_STANDARD.md](../DOCUMENTATION_STANDARD.md). The plan for this step was approved in [report 000, section 6](000-project-discovery.md).
@@ -354,3 +354,14 @@ Optional now (required from Step 003): copy `backend\.env.example` to `backend\.
   2. Approval to add the `pipecat-ai[whisper]` extra (this changes `uv.lock`) and to download Whisper models (about 1.5 GB for `large-v3-turbo`).
 
 I will not start Step 002 until you approve.
+
+---
+
+## Update (2026-12-17, after the report was written)
+
+The open item "First commit made" is now **met**. This section records the change; the sections above are kept as written.
+
+- Commit identity, set for this repository only (`git config` without `--global`): name `Saqib Cheema`, email `166100722+saqibcheema@users.noreply.github.com` (GitHub's private no-reply address, so the personal email never appears in the public history).
+- First commit: `713615e` "Set up project docs, workflow and Python toolchain (Steps 000-001)", 17 files.
+- Published to the public repository <https://github.com/saqibcheema/Ustaad> at the user's request: remote `origin` over **HTTPS** (this machine has no SSH key; the GitHub CLI `gh` is signed in), `main` pushed and set as the default branch (checked with `gh repo view`).
+- Before pushing, all 17 files were scanned for keys, tokens, passwords, private keys and `.env` files: none found. Ignored and not published: `backend/.venv/`, `backend/.pytest_cache/`, `backend/.ruff_cache/`.
