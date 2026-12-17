@@ -20,16 +20,18 @@ What the project needs on this machine, when it is needed, and its current state
 
 ## 2. Required, by step
 
+Revised by Amendment 1 (2026-12-17): heavy models run on free cloud services and Kaggle, and tests use public audio and sample files, so no recordings or personal files are needed. **Creating accounts and copying keys is the user's action**; Claude can open the pages.
+
 | Needed for | Item | Required? | State | What to do |
 |---|---|---|---|---|
-| **Step 002** (STT spike) | ~10 recorded sentences in your voice (quiet room + outdoor/bike noise) **and the exact text of each** | **Required** | Not provided | Record with Windows Sound Recorder (built in) or your phone; any format ffmpeg reads (m4a, mp3, wav). Put them in `backend/spikes/inputs/` (git-ignored, stays private). |
-| Step 002 | Approval to add `pipecat-ai[whisper]` and download Whisper models | **Required** | Pending | Download ≈ 1.6 GB for large-v3-turbo (approx.), less for smaller models. Nothing to install by hand. |
-| **Step 003** (Nebius benchmark) | `NEBIUS_API_KEY` in `backend/.env` | **Required — blocker** | Not set | Copy `backend/.env.example` to `backend/.env` and paste your key after `NEBIUS_API_KEY=`. Never paste the key in chat. `.env` is git-ignored. |
-| **Step 004** (voice loop) | A browser with mic access (Edge or Chrome) and a microphone | **Required** | Edge is built in | **Headphones strongly recommended**, so the bot's voice doesn't loop back into the mic. |
-| **Step 005** (Hinglish voice) | Nothing to install (Kokoro comes through pip) | — | — | Free Kaggle account **only if** a Hinglish model needs a GPU; `HF_TOKEN` only if a model is gated. Decided in that step. |
-| **Step 006** (book parsing) | 4 sample files: text PDF, scanned PDF, EPUB, PPTX | **Required** | Not provided | Use your own books. |
-| Step 006 | LibreOffice (PPTX → PDF) and Calibre (EPUB → PDF) | **Only if** the convert-to-PDF path is kept (Docling reads EPUB/PPTX natively) | Not installed | Installed in Step 006 with your OK: `winget install TheDocumentFoundation.LibreOffice` and `winget install calibre.calibre`. |
-| **Step 007** (vision) | Nebius key (as Step 003) + ~5 pages with diagrams/tables | **Required** | Not provided | — |
+| **Step 002** (cloud STT) | Free **Groq** account + `GROQ_API_KEY` in `backend/.env` | **Required — blocker** | Not set | Sign up at console.groq.com, create an API key, paste it after `GROQ_API_KEY=` in `backend/.env`. Never paste keys in chat. |
+| Step 002 | Public test audio (FLEURS, Hinglish code-switched set, DEMAND noise), ~250 MB | Required | Downloaded by the Step 002 script into git-ignored `backend/spikes/inputs/` | Nothing |
+| **Step 003, 005, 007** | `NEBIUS_API_KEY` in `backend/.env` | **Required — blocker** | Not set | Paste your existing Nebius key after `NEBIUS_API_KEY=` |
+| **Step 004** (live TTS) | Ears: listen to ~10 short clips and pick | Required | — | — |
+| Step 004 | **Azure for Students** account (free TTS tier with Hindi/Urdu voices) | Optional candidate | Not set | Needs your student email; card requirement to be confirmed at sign-up |
+| **Step 005** (voice loop) | Browser with mic (Edge or Chrome) + **headphones** | Required | Edge built in | Headphones stop the bot hearing itself |
+| **Step 006** (parsing) | Free **Kaggle** account, **phone-verified** (needed for GPU and internet in notebooks), and a Kaggle API token on this laptop | **Required** | Not set | Sign up at kaggle.com, verify phone in Settings, create an API token in Settings → API |
+| Optional fallback | Free **Cloudflare** account + Workers AI token (backup speech-to-text) | Optional | Not set | Only needed if Groq's 100 requests/day is not enough |
 | **Phase 2/3** (phone) | Tailscale on the laptop and the phone (free personal plan) | **Required** for phone use | Not installed | Installed when Phase 2/3 starts. The laptop must not sleep while serving the phone. |
 | **Phase 4** (deep research) | `OLOSTEP_API_KEY` in `backend/.env` | **Required** | Not set | Add when Phase 4 starts. The Olostep connector in Claude's session can't be used by the app. |
 | **Phase 6** (Android) | Android Studio + JDK | **Required** | Not checked | Checked when Phase 6 starts. |
@@ -50,6 +52,6 @@ What the project needs on this machine, when it is needed, and its current state
 | `python` on the PATH is Python 3.14 (via the Windows app alias), not 3.12 | Running bare `python` uses the wrong interpreter and the wrong packages | In `backend/`, always use `uv run python ...` / `uv run pytest` |
 | The project path has **two spaces** (`Claude code  Sessions`) | Unquoted paths in scripts break | Always quote paths. Moving the folder would also move Claude's memory folder for this project, so it is left as is. |
 | Git prints "LF will be replaced by CRLF" warnings | Harmless (Windows line-ending conversion, `core.autocrlf=true`) | Ignore |
-| Laptop CPU (i5-1245U, low-power) | Live speech-to-text may be slow | Measured in Step 002 before anything is built on it |
-| Large downloads ahead | ≈ 156 Python packages incl. PyTorch (for Docling), plus models: Whisper large-v3-turbo ≈ 1.6 GB, Kokoro ≈ 0.3 GB, Docling models (size not yet measured) | Sizes are approximate; each download is stated before the step that needs it |
+| Laptop CPU (i5-1245U, low-power) | Too weak for heavy live models | Heavy models run on Groq / Nebius / Kaggle (Amendment 1); the laptop runs only light work |
+| Large downloads ahead | Docling + PyTorch and its models now download on Kaggle, not the laptop; the laptop needs Kokoro (≈ 0.3 GB) only if it is chosen for live answers | Sizes are approximate; each download is stated before the step that needs it |
 | The repository is **public** | Anything committed is visible to everyone | Secrets only in `backend/.env`; recordings and books only in git-ignored folders |

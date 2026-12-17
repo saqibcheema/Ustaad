@@ -249,9 +249,9 @@ Nothing is built. Planning and process documents are complete.
 
 ---
 
-## Amendment 1 (2026-12-17): move heavy models off the laptop — **Proposed, waiting for approval**
+## Amendment 1 (2026-12-17): move heavy models off the laptop — **Approved by the user on 2026-12-17**
 
-The sections above are kept as approved. This amendment changes Phase 0 Steps 002–008 and the compute plan. It is not in effect until the user approves it.
+The sections above are kept as approved. This amendment changes Phase 0 Steps 002–008 and the compute plan. It replaced the proposal status once the user approved it the same day.
 
 ### A1.1 New requirements from the user
 

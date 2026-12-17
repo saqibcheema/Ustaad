@@ -14,4 +14,12 @@ Measured results and final technical choices. Each entry says what was decided, 
 | Lint / format | **ruff** | One fast tool for lint and format | — |
 | Tests | **pytest** | Python standard; async support (`pytest-asyncio`) added when async code arrives | — |
 
+## Compute split (Amendment 1, approved 2026-12-17)
+
+| Decision | Choice | Why | Evidence |
+|---|---|---|---|
+| Where heavy models run | Not on the laptop. Live STT → Groq free tier; LLM/vision → Nebius; batch (Docling, narration, embeddings) → Kaggle GPU notebooks | User requirement; the i5-1245U is a low-power CPU; free notebooks can't host a live server (Colab forbids remote proxies) | [000 Amendment 1](development/000-project-discovery.md) |
+| What stays local | Silero VAD (~2 MB), the Pipecat server, API, SQLite; possibly Kokoro (82M) for live answers if no free cloud Hindi TTS works | "Stop" must act without a network round trip | Same |
+| Test audio | Public datasets with transcripts instead of the user's recordings | User has no time to record now | Same |
+
 Sections for speech-to-text, the fast LLM, voice-loop latency, the Hinglish voice, book parsing and the vision model are added when Steps 002–007 measure them.

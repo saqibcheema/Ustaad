@@ -71,8 +71,10 @@ See `DEVELOPMENT_PROGRESS.md` for the live status. Summary as of 2026-12-17:
 | v1 scope | Only the user, online first; offline later |
 | Voice framework | Pipecat (Python), `SmallWebRTCTransport`, Tailscale to reach the PC from the phone |
 | LLM | Nebius open models, chosen by measured benchmarks in Phase 0 |
-| Speech-to-text | faster-whisper large-v3-turbo on CPU (test `urdu-whisper-turbo`; Groq free tier fallback) |
-| TTS | Kokoro-82M for English narration; a Hinglish voice for answers, picked by ear test |
+| Compute split (Amendment 1) | **No heavy models on the laptop CPU.** Live STT on Groq (free); LLM/vision on Nebius; batch jobs (Docling, narration audio, embeddings) as Kaggle GPU notebooks; laptop runs only the server, API, DB and VAD; the phone is a client only |
+| Speech-to-text | Groq `whisper-large-v3-turbo` (free tier, 100 requests/day); fallback Cloudflare Workers AI Whisper, then a small local model |
+| TTS | Kokoro-82M for English narration (pre-generated on Kaggle); a Hinglish voice for live answers, picked by ear test in Step 004 |
+| Test audio | Public datasets (FLEURS, Hinglish code-switched set, DEMAND noise), not the user's recordings, until the user has time |
 | Default narration mode | Original English (no LLM needed for narration) |
 | Book parsing | Docling (reads EPUB/PPTX natively now; converting to PDF first is kept for the PDF viewer until Step 006 decides); a Nebius vision model for figures/tables, chosen in Step 007 (Qwen2.5-VL is no longer in the catalog) |
 | Database | SQLite (tables + JSON columns) + sqlite-vec + FTS5, one file per book; PostgreSQL only if it becomes a multi-user product |

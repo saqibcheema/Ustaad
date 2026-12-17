@@ -9,13 +9,13 @@
 | Area | Decision | Why |
 |---|---|---|
 | Who v1 is for | Only you | No login, no hosting bill, no scaling. Build the core loop first. |
-| Where the brain runs | Your PC (32 GB RAM, 2 GB GPU treated as CPU-only) | Free. Voice models run on CPU; heavy batch jobs go to Kaggle/Colab free GPUs. |
+| Where the brain runs | Your laptop runs the server, API, database and voice activity detection; **heavy models run elsewhere** (Amendment 1, 2026-12-17) | Live speech-to-text on Groq's free tier; LLM and vision on Nebius; batch jobs (Docling, narration audio, embeddings) as Kaggle GPU notebooks. The laptop CPU (i5-1245U) is too weak for heavy live models, and free notebooks (Kaggle/Colab) can't host a live server. |
 | Voice framework | Pipecat (Python) | Open source, self-hosted, swap any STT/LLM/TTS, built-in interruption handling, built-in `NebiusLLMService`, local `WhisperSTTService` and `KokoroTTSService`. |
 | Connection | `SmallWebRTCTransport` + Tailscale (free personal plan) | No per-minute fee. Tailscale lets the phone reach the PC from anywhere; WebRTC media can't pass through HTTP-only tunnels. |
 | LLM | Nebius Token Factory (your credits) | Open models; text, embeddings and vision available. No voice models there. |
-| Speech-to-text | faster-whisper large-v3-turbo (int8, CPU) via Pipecat; test `urdu-whisper-turbo` fine-tune; Groq free tier as fallback | Free. The transcript's script doesn't matter: the LLM reads Urdu, Devanagari or Roman equally. |
-| TTS, English (Original mode) | Kokoro-82M | Apache-2.0, very good English, fast on CPU, built into Pipecat. |
-| TTS, Hinglish (answers) | Chosen by an ear test in Phase 0: hinglish-tts (IndicF5-based), Indic Parler-TTS, Kokoro Hindi voices; Maya2 for offline pre-generation on Kaggle | You chose a Hinglish voice. Rule: heavy model offline, light fast model live. |
+| Speech-to-text | **Groq** hosted `whisper-large-v3-turbo` (free tier, `GroqSTTService` in Pipecat); fallback Cloudflare Workers AI Whisper (free), then a small local model | Free and fast on cloud GPUs. Limit to watch: 100 requests/day. The transcript's script doesn't matter: the LLM reads Urdu, Devanagari or Roman equally. |
+| TTS, English (Original mode) | Kokoro-82M, generated for the whole book on **Kaggle GPU** | Apache-2.0, very good English, built into Pipecat. Pre-generated once, so playback needs no compute. |
+| TTS, Hinglish (live answers) | Chosen by an ear test in Phase 0 Step 004: Azure free tier (if usable without a card), Kokoro Hindi voices (small, local), Sarvam (comparison); heavy Hinglish models only for pre-generation on Kaggle | You chose a Hinglish voice. No free cloud Hindi TTS is confirmed yet. Rule: heavy model offline, light fast model live. |
 | Book parsing | Docling (+ Calibre for EPUB to PDF, LibreOffice for PPTX to PDF) | Open source; layout, reading order, tables, OCR, and the page position of every paragraph (needed for highlighting). Converting everything to PDF means the app needs only one viewer. |
 | Diagrams and tables | Qwen2.5-VL-72B on Nebius, once per figure | Reads flowcharts and tables and can return box coordinates for the red dots. |
 | Web research | Olostep (your credits) + book RAG | Search, scrape and sourced answers through one API you already have credits for. |
@@ -212,14 +212,18 @@ One phase at a time. Each phase ends with something that works on its own. Don't
 
 Goal: prove the risky parts before building anything big.
 
-- Repo skeleton (section 6), Python 3.12 with uv, Node 22, pinned Pipecat version.
-- **Spike A, voice loop:** browser → SmallWebRTC → Whisper (CPU) → Nebius fast model → Kokoro → browser. Measure the time from the end of your sentence to the first audio.
-- **Spike B, voice tests:** the same 10 Hinglish sentences through each Hinglish TTS candidate; your own voice (quiet room + outside noise) through each STT candidate. You choose the voice by ear; error rates choose the STT.
-- **Spike C, parsing:** Docling on one text PDF, one scanned PDF, one EPUB, one PPTX. Check reading order and paragraph boxes.
-- **Spike D, vision:** Qwen2.5-VL on 5 real diagrams/tables from your books. Check flow order, table values and whether boxes line up.
-- **Spike E, model benchmark:** 20 sample doubts through each fast-model candidate; record time to first token, quality and token cost.
+Steps as revised by Amendment 1 (2026-12-17; details in `docs/development/000-project-discovery.md`):
 
-Done when: you talk to a plain bot from the browser, the voice and models are chosen with numbers written in `docs/DECISIONS.md`, and Docling/Qwen-VL output looks usable.
+- **001 Repo and toolchain:** Python 3.12 with uv, Node 26, pinned Pipecat. *(Done.)*
+- **002 Cloud STT spike:** ~34 public clips (FLEURS English/Urdu/Hindi, Hinglish code-switched, real and mixed street noise) through Groq Whisper; latency from this laptop, error rates, script of the output.
+- **003 Model benchmark:** 20 sample doubts through each Nebius fast-model candidate; time to first token, quality, token cost.
+- **004 Live TTS ear test:** the same 10 Hinglish answer sentences through each live-TTS candidate; speed measured, you choose by ear.
+- **005 Voice loop:** browser → SmallWebRTC → local VAD → Groq STT → Nebius fast model → chosen TTS → browser. Measure end of sentence → first audio, and stop time.
+- **006 Parsing (Kaggle GPU):** Docling on public sample files (text PDF, scanned PDF, EPUB, PPTX). Check reading order and paragraph boxes.
+- **007 Vision:** current Nebius vision candidates on ~5 diagrams/tables. Check flow order, table values and whether boxes line up.
+- **008 Phase 0 review.**
+
+Done when: you talk to a plain bot from the browser, the voice and models are chosen with numbers written in `docs/DECISIONS.md`, and Docling/vision output looks usable.
 
 ### Phase 1: book prep pipeline (~1 week, no UI)
 
@@ -307,8 +311,9 @@ ustaad/
 
 | Risk | Check | Fallback |
 |---|---|---|
-| Hinglish TTS too slow or poor on CPU | Spike B | Pre-generate more on Kaggle; Kokoro Hindi voice for live answers |
-| Whisper too slow on CPU | Spike A | Smaller model, `urdu-whisper-turbo`, or Groq free tier |
+| Hinglish TTS too slow or poor | Step 004 | Pre-generate more on Kaggle; Kokoro Hindi voice for live answers |
+| Groq free STT limit (100 requests/day) or free tier changes | Step 002 counts requests | Cloudflare Workers AI Whisper (free), then a small local model |
+| Network latency from Pakistan to cloud STT | Steps 002, 005 | Different provider or region |
 | Qwen-VL boxes don't line up | Spike D | Docling figure boxes + numbered steps without per-step dots |
 | sqlite-vec issues (pre-1.0) | Phase 1 | numpy cosine over BLOB vectors |
 | Nebius model list changes | Phase 0 | Model names live in one config file |
