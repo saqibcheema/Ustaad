@@ -14,7 +14,7 @@ These are the project's operating instructions, not suggestions. Read and follow
 At the beginning of every new session:
 
 1. Read this file and both instruction files above.
-2. Read `DEVELOPMENT_PROGRESS.md` and the latest report in `docs/development/` if they exist.
+2. Read `DEVELOPMENT_PROGRESS.md`, then sections 9–10 of the latest report in `docs/development/`. Open other sections, older reports or `docs/CONTEXT.md` only when the task needs them (user rule 2026-12-17: don't waste tokens).
 3. Inspect the code and Git state before assuming what is or isn't implemented.
 4. Identify the last verified milestone, unfinished work, known issues and the next approved task.
 5. If the next task is unclear, ask the user rather than guessing.
@@ -59,10 +59,18 @@ Ustaad (working name): an audiobook for any book (text PDF, scanned PDF, EPUB, P
 
 See `DEVELOPMENT_PROGRESS.md` for the live status. Summary as of 2026-12-17:
 
-- Planning complete. The user chose to start building (not product/market brainstorming first).
-- Roadmap approved (report 000). Step 001 (repo and toolchain) done.
+- Roadmap approved (report 000) with Amendment 1 (heavy models off the laptop). Steps 001 (repo/toolchain) and 002 (cloud STT spike) approved, committed and pushed.
+- **Next: Step 003, Nebius fast-model benchmark.** Paid credits: present the plan and a credit estimate first; no Nebius call before the user's OK. Needs `NEBIUS_API_KEY` in `backend/.env` (the user adds it).
 - Public GitHub repo: `https://github.com/saqibcheema/Ustaad` (remote `origin`, HTTPS; no SSH key on this machine; `gh` is signed in as saqibcheema). Commit identity is repo-local: Saqib Cheema with the GitHub no-reply email. The repo is public: never commit secrets.
-- Claude Code setup: plugins superpowers, frontend-design, security-guidance, context7 (user scope); Playwright MCP (user scope); Context7 MCP connected (API-key server `context7-key`). ECC plugin uninstalled.
+- Claude Code setup: plugins superpowers, frontend-design, security-guidance, context7 (user scope); Playwright MCP (user scope); Context7 MCP connected (API-key server `context7-key`). ECC plugin uninstalled. The user's Chrome has the **Claude in Chrome** extension (signed in) for account/web tasks.
+
+## Working setup (so a new session doesn't rediscover it)
+
+- **Keys** live only in the git-ignored `backend/.env` (names in `backend/.env.example`): `GROQ_API_KEY`, `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN`, `KAGGLE_API_TOKEN` are set and verified; `NEBIUS_API_KEY`, `OLOSTEP_API_KEY`, `HF_TOKEN` are empty. Never print, read out or commit values; check only set/empty.
+- **uv in Claude's shell** is not on PATH: use `"$LOCALAPPDATA/Microsoft/WinGet/Packages/astral-sh.uv_Microsoft.Winget.Source_8wekyb3d8bbwe/uv.exe"` and run from `backend/`. The user's own terminals have `uv` on PATH.
+- **Accounts:** Groq, Cloudflare Workers AI and Kaggle (`saqibcheema981`, phone-verified) exist. Azure was dropped by the user. Kaggle CLI 2.2.5 needs `uv tool run --from "kaggle>=1.8" --with six kaggle ...`.
+- **Browser work:** use Claude in Chrome. The user signs in and does passwords, phone/email codes and terms; Claude fills only non-secret fields and never reads key values off the screen.
+- **Free API usage** (Groq, Cloudflare) inside an approved step needs no extra OK; record request counts. Groq allows 100 requests/day per model.
 
 ## Key decisions (reasons in PLAN.md section 1)
 
@@ -72,8 +80,8 @@ See `DEVELOPMENT_PROGRESS.md` for the live status. Summary as of 2026-12-17:
 | Voice framework | Pipecat (Python), `SmallWebRTCTransport`, Tailscale to reach the PC from the phone |
 | LLM | Nebius open models, chosen by measured benchmarks in Phase 0 |
 | Compute split (Amendment 1) | **No heavy models on the laptop CPU.** Live STT on Groq (free); LLM/vision on Nebius; batch jobs (Docling, narration audio, embeddings) as Kaggle GPU notebooks; laptop runs only the server, API, DB and VAD; the phone is a client only |
-| Speech-to-text | Groq `whisper-large-v3-turbo` (free tier, 100 requests/day); fallback Cloudflare Workers AI Whisper, then a small local model |
-| TTS | Kokoro-82M for English narration (pre-generated on Kaggle); a Hinglish voice for live answers, picked by ear test in Step 004 |
+| Speech-to-text | **Measured in Step 002:** Groq `whisper-large-v3-turbo`, auto language, no prompt (median 0.52 s); fallbacks Groq `whisper-large-v3`, then Cloudflare Workers AI turbo (median 2.46 s), then a small local model |
+| TTS | Kokoro-82M for English narration (pre-generated on Kaggle); a Hinglish voice for live answers, picked by ear test in Step 004 between Kokoro (CPU) and Sarvam (Azure dropped 2026-12-17) |
 | Test audio | Public datasets (FLEURS, Hinglish code-switched set, DEMAND noise), not the user's recordings, until the user has time |
 | Default narration mode | Original English (no LLM needed for narration) |
 | Book parsing | Docling (reads EPUB/PPTX natively now; converting to PDF first is kept for the PDF viewer until Step 006 decides); a Nebius vision model for figures/tables, chosen in Step 007 (Qwen2.5-VL is no longer in the catalog) |

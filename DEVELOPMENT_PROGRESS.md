@@ -5,10 +5,10 @@ _Last updated: 2026-12-17_
 | | |
 |---|---|
 | Current phase | PLAN.md Phase 0 (setup and spikes) |
-| Latest completed step | 002 — cloud speech-to-text spike (complete, awaiting user approval) |
+| Latest completed step | 002 — cloud speech-to-text spike (**approved by the user 2026-12-17**, committed and pushed) |
 | Latest report | [docs/development/002-cloud-stt-spike.md](docs/development/002-cloud-stt-spike.md) |
 | Repository | <https://github.com/saqibcheema/Ustaad> (public, `main`) |
-| Next proposed step | 003 — Nebius fast-model benchmark (awaiting user approval) |
+| Next proposed step | 003 — Nebius fast-model benchmark: present the plan and a credit estimate first; no paid call before the user's OK |
 | Blockers | `NEBIUS_API_KEY` in `backend/.env` (Steps 003, 005, 007) and the user's OK on the Step 003 credit estimate before any paid call. Groq, Cloudflare and Kaggle are set up (Kaggle token verified for Step 006) |
 
 ## Steps
@@ -17,7 +17,7 @@ _Last updated: 2026-12-17_
 |---|---|
 | 000 Discovery and roadmap | Approved 2026-12-17 |
 | 001 Repo and toolchain | Done, verified, committed and pushed |
-| 002 Cloud STT spike | **Complete, awaiting approval.** Groq `whisper-large-v3-turbo` chosen (median 0.52 s); Groq large-v3 and Cloudflare turbo are fallbacks. 146 real requests, 0 errors. Committed locally, not pushed |
+| 002 Cloud STT spike | **Approved 2026-12-17**, committed and pushed. Groq `whisper-large-v3-turbo` chosen (median 0.52 s); Groq large-v3 and Cloudflare turbo are fallbacks. 146 real requests, 0 errors |
 | 003 Nebius fast-model benchmark | Proposed next; needs `NEBIUS_API_KEY` and OK on a credit estimate |
 | 004 Live TTS ear test | Pending; candidates are Kokoro (CPU) and Sarvam (Azure dropped by the user) |
 | 005 Voice loop spike | Pending (needs 002, 003, 004) |

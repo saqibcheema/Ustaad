@@ -6,7 +6,7 @@
 | Title | Cloud speech-to-text spike (Groq and Cloudflare Workers AI) |
 | Date | 2026-12-17 |
 | Phase | Phase 0 (setup and spikes) in [PLAN.md](../../PLAN.md) |
-| Status | **Complete (awaiting user approval)** |
+| Status | **Complete. Approved by the user on 2026-12-17** (see the update at the end) |
 | Product code changed | None. Only spike code under `backend/spikes/` and tests |
 
 This report follows [DOCUMENTATION_STANDARD.md](../DOCUMENTATION_STANDARD.md). The scope comes from [report 000, Amendment 1, section A1.4](000-project-discovery.md) (the row for Step 002), which replaced the original "local faster-whisper on the laptop CPU" plan. The measured numbers and final choices are in [docs/DECISIONS.md, "Speech-to-text (Step 002)"](../DECISIONS.md); this report links to them instead of repeating the whole table.
@@ -384,3 +384,10 @@ Then:
   2. **Your OK on a credit estimate.** Nebius is paid usage, so I will present the number of requests and the expected token cost first, and send nothing until you approve it.
 
 I will not start Step 003 until you approve this report and that estimate.
+
+---
+
+## Update (2026-12-17): approved and pushed
+
+- The user approved this step and asked for it to be pushed. The Step 002 commit and a follow-up docs commit (this update, the approval in `DEVELOPMENT_PROGRESS.md`, and a refreshed project `CLAUDE.md`) were pushed to `origin/main` on GitHub. Section 8's "Not pushed" line describes the state before this update.
+- `CLAUDE.md` session-start rule changed at the user's request to save tokens: a new session reads `DEVELOPMENT_PROGRESS.md` and sections 9–10 of the latest report, and opens other sections or older reports only when the task needs them.
