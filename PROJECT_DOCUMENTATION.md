@@ -69,7 +69,7 @@ docs/
 
 ## 6. How to install, run and test
 
-Prerequisites: Windows with **uv** and **ffmpeg** on PATH, **Git**, **Node 26** (for the web app later).
+Prerequisites: Windows with **uv** and **ffmpeg** on PATH, **Git**, **Node 26** (for the web app later). The full list, with what each later step needs, is in [docs/PREREQUISITES.md](docs/PREREQUISITES.md).
 
 ```powershell
 cd backend

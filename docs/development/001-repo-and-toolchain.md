@@ -365,3 +365,16 @@ The open item "First commit made" is now **met**. This section records the chang
 - First commit: `713615e` "Set up project docs, workflow and Python toolchain (Steps 000-001)", 17 files.
 - Published to the public repository <https://github.com/saqibcheema/Ustaad> at the user's request: remote `origin` over **HTTPS** (this machine has no SSH key; the GitHub CLI `gh` is signed in), `main` pushed and set as the default branch (checked with `gh repo view`).
 - Before pushing, all 17 files were scanned for keys, tokens, passwords, private keys and `.env` files: none found. Ignored and not published: `backend/.venv/`, `backend/.pytest_cache/`, `backend/.ruff_cache/`.
+
+## Update 2 (2026-12-17): open verification items closed
+
+Four items listed as "not tested or not verified" in section 7 were checked during the environment review that produced [docs/PREREQUISITES.md](../PREREQUISITES.md):
+
+| Item | How it was checked | Result |
+|---|---|---|
+| Smoke test fails on version drift | A scratch copy of `test_smoke.py` with the pin changed to `0.0.0` was run with `uv run pytest` (the real test file was not edited) | `1 failed, 2 passed`: `test_pipecat_is_pinned_version` failed as it should |
+| Dependency vulnerabilities | `uv export` to a requirements file, then `pip-audit -r` (run through `uv tool run`, not added to the project) | `No known vulnerabilities found` |
+| Visual C++ runtime | Registry key `HKLM\SOFTWARE\Microsoft\VisualStudio\14.0\VC\Runtimes\x64` | Version 14.51 present |
+| uv / ffmpeg in a new terminal | PATH rebuilt from the user + machine registry values, then `Get-Command` | Both found |
+
+Still not verified: nothing was run on another machine.

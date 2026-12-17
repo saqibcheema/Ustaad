@@ -97,6 +97,7 @@ See `DEVELOPMENT_PROGRESS.md` for the live status. Summary as of 2026-12-17:
 | `docs/DOCUMENTATION_STANDARD.md` | Report format (mandatory) |
 | `docs/development/NNN-*.md` | One chronological report per step |
 | `docs/DECISIONS.md` | Measured benchmark results and final model/voice choices |
+| `docs/PREREQUISITES.md` | Required/optional tools and inputs per step, current state, known gotchas (keep it updated) |
 | `docs/architecture/*.md` | Only the architecture docs the real product needs |
 | `DEVELOPMENT_PROGRESS.md` | Live status tracker |
 | `PROJECT_DOCUMENTATION.md` | Master product and engineering guide |

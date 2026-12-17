@@ -33,6 +33,12 @@ _Last updated: 2026-12-17_
 | `uv run ruff check .` | All checks passed |
 | `uv run ruff format --check .` | 2 files already formatted |
 | `uv lock --check` | Lockfile in sync (53 packages) |
+| `pip-audit` (via `uv tool run`) | No known vulnerabilities |
+| Smoke test on version drift (scratch copy) | Fails as intended |
+
+## Environment
+
+Required and optional tools, per step: [docs/PREREQUISITES.md](docs/PREREQUISITES.md). Current blockers: recordings for Step 002; `NEBIUS_API_KEY` in `backend/.env` for Steps 003, 004 and 007.
 
 ## Known risks
 
