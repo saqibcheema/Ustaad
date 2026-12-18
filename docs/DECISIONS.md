@@ -62,4 +62,41 @@ Measured on Nebius Token Factory with 20 tutor doubts (8 English, 12 Roman Urdu 
 
 Limits of this evidence: the judge is from the same family as the winner (possible self-preference, partly checked by reading); scores are lenient (many 5s); small samples; one time of day; synthetic excerpts; the user has not yet judged the Roman Urdu style.
 
-Sections for voice-loop latency, the Hinglish voice, book parsing and the vision model are added when Steps 004–007 measure them.
+## Live Hinglish voice (Step 004, 2026-12-18; user's choice)
+
+Blind ear test by the user: 10 tutor answers (Hindi words in Devanagari, English terms in Latin, made by DeepSeek Flash from Step 003 answers) × 7 voices, labels shuffled per sentence, rated 1–5. Ratings: [`backend/spikes/tts/ratings_2026-12-18.json`](../backend/spikes/tts/ratings_2026-12-18.json). Timing is full-clip synthesis (non-streaming), so it is not live latency; streaming latency is measured in Step 005.
+
+| Voice | Runs on | User rating | Full clip synth median | Cost |
+|---|---|--:|--:|---|
+| Sarvam `bulbul:v3` (`shubh`) | Cloud | **5.0** | 6.49 s | ~₹3 / 1,000 chars after free credit |
+| **Sarvam `bulbul:v4-flash`** (`shubh_enhi_ads`) | Cloud | **4.9** | 4.46 s | ~₹2 / 1,000 chars after free credit |
+| Kokoro `hm_omega` (Hindi male) | Laptop CPU | 2.5 | 8.87 s | Free |
+| Kokoro `hf_alpha` (Hindi female) | Laptop CPU | 2.2 | 8.54 s | Free |
+| Piper `hi_IN-priyamvada-medium` | Laptop CPU | 2.1 | first sentence 2.15 s (battery) | Free |
+| Piper `hi_IN-rohan-medium` | Laptop CPU | 2.0 | first sentence 1.74 s (battery) | Free |
+| Kokoro `af_heart` (English voice, Roman text) | Laptop CPU | 1.6 | 8.45 s | Free |
+
+| Decision | Choice | Why |
+|---|---|---|
+| Live answer voice | **Sarvam `bulbul:v4-flash`** (user's choice) | Rated 4.9 vs ≤ 2.5 for every free local voice, which also mispronounced words; faster and cheaper than v3 for almost the same rating |
+| Fallback | **Sarvam `bulbul:v3`** (user's choice, 2026-12-18); **no Kokoro** | The user rated only the two Sarvam voices acceptable and ruled Kokoro out |
+| Free backup voice | **KittenTTS 2 Mini, voice `Arjun`, Hindi, speed 1.25–1.5** (`KittenML/kitten-tts-2-mini`, Apache-2.0, 83 MB, CPU) — kept in reserve (user, 2026-12-18) | Rated "theek" by the user, same as Chatterbox and better than Kokoro, and tiny. Used if Sarvam credit runs out or Sarvam is down; if Kitten is also too slow, show text. If laptop speed is too slow, it may be hosted on Modal's free credit later |
+| Cost control | Cache synthesized audio per answer text; the user decides on any recharge when the free credit ends | Free credit is ~₹100 (≈ ₹87 left after the test, roughly 100 full answers) |
+| Text for the voice | Hindi words in Devanagari, English terms in Latin | Hindi voices are built for Devanagari; Roman Urdu on an English voice scored worst (1.6) |
+| Reachability | Sarvam API works from Pakistan without a VPN (HTTP 200, checked with the laptop's IP in Pakistan) | Only Sarvam's website is geo-blocked |
+| Laptop GPU | Not usable for Kokoro: DirectML fails on `ConvTranspose`; MX550 2 GB | Measured |
+
+Extra local candidates (tried after the blind test, scratch scripts outside the repo, CPU shared between parallel tests unless noted):
+
+| Model | User's ear verdict | Speed on this laptop |
+|---|---|---|
+| KittenTTS 2 Mini `Arjun` (male) | Okay ("theek"), like Chatterbox | First sentence median 2.5 s (shared CPU); full 2-sentence clip alone: 3.75 s at speed 1.25, 2.89 s at 1.5 |
+| KittenTTS 2 Mini `Priya` (female) | Not picked | First sentence median 4.3 s (shared CPU) |
+| Chatterbox Multilingual (Resemble, MIT) | Okay, like Kitten Arjun | 154.5 s for one 10.7 s clip (real-time factor 14); stopped after 1 clip |
+| Indic-Mio (`SPRINGLab/Indic-Mio`, 0.6B) | "Bilkul achhi nahi" | 41–101 s per clip (real-time factor ~3); stopped after 5 clips |
+
+Free GPU hosting for a live voice was researched: Colab free forbids web services/proxies; Kaggle has no supported inbound endpoint; Hugging Face ZeroGPU gives 5 GPU-min/day; Modal gives $30/month credit (live GPU endpoints, cold starts). Not needed now.
+
+Limits: one listener, 10 sentences; timings measured on battery power; Sarvam prices from its docs, not from a bill.
+
+Sections for voice-loop latency, book parsing and the vision model are added when Steps 005–007 measure them.

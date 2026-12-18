@@ -153,3 +153,13 @@ When I say "parho", go paragraph by paragraph: say the page and paragraph number
 When I say "samjhao": 1) meaning in 2-3 lines, 2) one real-life example from everyday life, 3) one likely exam question.
 Answer doubts only from my document and give the page number. If it is not in the document, say so first.
 ```
+
+## Update 2026-12-18 (Step 004, user's decisions)
+
+- Live answer voice: Sarvam `bulbul:v4-flash`, fallback Sarvam `bulbul:v3`, chosen by the user's blind ear test (4.9 and 5.0 of 5).
+- Kokoro and every other local voice are **not** to be used for live answers ("isko rehne do, isko iske andar use nahi karna"). If Sarvam fails, the tutor shows text.
+- Sarvam's free credit (₹100) is an allowed paid resource; any recharge needs the user's OK.
+- Sarvam's website is blocked in Pakistan; the user signs in through an India VPN. The API works without a VPN.
+- Final (2026-12-18, later): Sarvam v4-flash live, v3 fallback, and **KittenTTS 2 Mini voice Arjun (speed 1.25–1.5) kept as the free backup voice** (the user accepts this small local model; Kokoro stays rejected). Chatterbox and Indic-Mio rejected (too slow; Indic-Mio sounds bad).
+- Never automate throwaway sign-ups (temp mails, VPN) to farm free credits: refused as against provider terms.
+- User's goal now: move on and build the complete web app, using free credits/GPUs (Groq, Nebius, Kaggle, Modal's free credit if needed).

@@ -40,5 +40,6 @@ spikes = [
     "groq>=1.7.0",
     "httpx>=0.29.0",
     "jiwer>=4.0.0",
+    "pipecat-ai[kokoro]==1.18.0",
     "python-dotenv>=1.2.4",
 ]

@@ -34,7 +34,7 @@ A Python backend on the laptop (FastAPI + Pipecat voice pipeline + one SQLite fi
 | Lint / tests | ruff, pytest | Fast, standard | **In use** |
 | Speech-to-text | Groq `whisper-large-v3-turbo` (fallbacks: Groq `whisper-large-v3`, then Cloudflare Workers AI Whisper turbo) | Free; measured median 0.52 s from this laptop, versus 2.46 s on Cloudflare. No model runs on the laptop | **Chosen (Step 002)**; pipeline integration in Step 005 |
 | LLM / vision | Nebius Token Factory | User's credits; OpenAI-compatible | Live LLM measured in Step 003 (DeepSeek-V4.1-Flash, thinking off; fallback gpt-oss-120b); vision in Step 007 |
-| TTS | Kokoro-82M + a Hinglish voice | Free, local | Planned (Steps 004, 005) |
+| TTS (live answers) | Sarvam `bulbul:v4-flash`, fallback `bulbul:v3`, free backup KittenTTS 2 Mini `Arjun` | User's blind ear test: 4.9 and 5.0 of 5 vs ≤ 2.5 for free local voices (Kokoro, Piper) | Chosen in Step 004; wired in Step 005 |
 | Book parsing | Docling | Layout, reading order, OCR, positions | Planned (Step 006) |
 | Storage | SQLite + sqlite-vec + FTS5 | One file per book, no server | Planned (Phase 1) |
 | Web app | Vite + React 19 + TSX + Tailwind 4 + shadcn/ui + Pipecat client | Pipecat's official web client | Planned (Phase 2) |
@@ -114,6 +114,7 @@ uv run python -m spikes.llm.nebius_bench --confirm-paid [--phase smoke|fast|deep
 | 001 | [Repo and toolchain](docs/development/001-repo-and-toolchain.md) |
 | 002 | [Cloud speech-to-text spike](docs/development/002-cloud-stt-spike.md) |
 | 003 | [Nebius fast-model benchmark](docs/development/003-nebius-fast-model-benchmark.md) |
+| 004 | [Live TTS ear test](docs/development/004-live-tts-ear-test.md) |
 
 ## 8. Known limitations
 
